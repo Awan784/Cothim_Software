@@ -580,7 +580,7 @@ class ReportController extends Controller
         $rows = $this->stockItemRows($items);
 
         return view('reports.simple', $this->printData($item, extra: [
-            'wide' => true,
+            'wide' => false,
             'subtitle' => 'Total quantity on hand',
             'columns' => $this->stockColumns(compact: true),
             'numeric' => $this->stockNumeric(compact: true),
