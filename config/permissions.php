@@ -24,6 +24,8 @@ return [
         'sales-orders' => 'Sales Orders',
         'reports' => 'Reports',
         'sms-logs' => 'SMS',
+        'raw-materials' => 'Raw Materials',
+        'raw-material-transfers' => 'Raw Material Transfers',
     ],
 
     'actions' => [

@@ -667,6 +667,16 @@ main.content {
     background-color: #fbd0d5 !important;
 }
 
+.ams-light .table tr.ams-stock-alert > td,
+.table tr.ams-stock-alert > td {
+    background-color: #fff1f2 !important;
+}
+
+.ams-light .table tr.ams-stock-alert:hover > td,
+.table tr.ams-stock-alert:hover > td {
+    background-color: #ffe4e6 !important;
+}
+
 td.line-batch,
 .line-lot {
     min-width: 10.5rem;

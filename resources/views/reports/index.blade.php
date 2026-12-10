@@ -21,6 +21,7 @@
                 'cash-register', 'journal-report', 'dates' => 'Choose date range',
                 'salesman-commission', 'dates_salesman' => 'Choose salesman and dates',
                 'salesman-product' => 'Choose dates, salesman, category, product',
+                'raw-material-vendor' => 'Optional vendor, material, and dates',
                 'month' => 'Choose month',
                 default => 'Open print sheet',
             };
@@ -32,7 +33,7 @@
                 'cash-register' => 'M8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4z M0 4a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1V4z',
                 'journal-report' => 'M5 0h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1h1v1a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v1H3V2a2 2 0 0 1 2-2z M3 5h10v1H3V5zm0 3h10v1H3V8zm0 3h7v1H3v-1z',
                 'customers' => 'M7 14s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1H7Zm4-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM5.216 14A2.238 2.238 0 0 1 5 13c0-1.355.68-2.75 1.936-3.72A6.325 6.325 0 0 0 5 9c-4 0-5 3-5 4s1 1 1 1h4.216ZM4.5 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z',
-                'stock', 'stock-category', 'low-stock' => 'M8.186 1.113a.5.5 0 0 0-.372 0L1.846 3.5 8 5.961 14.154 3.5 8.186 1.113zM15 4.239l-6.5 2.6v7.922l6.5-2.6V4.24zM7.5 14.762V6.838L1 4.239v7.923l6.5 2.6z',
+                'stock', 'stock-category', 'low-stock', 'raw-material-vendor' => 'M8.186 1.113a.5.5 0 0 0-.372 0L1.846 3.5 8 5.961 14.154 3.5 8.186 1.113zM15 4.239l-6.5 2.6v7.922l6.5-2.6V4.24zM7.5 14.762V6.838L1 4.239v7.923l6.5 2.6z',
                 'sales-invoices', 'sales-orders', 'sales-returns' => 'M14 4.5V14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h5.5L14 4.5zm-3 0A1.5 1.5 0 0 1 9.5 3V1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V4.5h-2z',
                 'salesman-report', 'salesman-commission', 'salesman-product' => 'M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm2 1a2 2 0 0 1 2 2v1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1a2 2 0 0 1 2-2h4z',
                 'purchase-orders', 'purchase-returns' => 'M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5z',
@@ -69,9 +70,12 @@
                                     'journal-report' => 'journalReportModal',
                                     'salesman-commission' => 'salesmanCommissionModal',
                                     'salesman-product' => 'salesmanProductModal',
-                                    'dates', 'dates_salesman', 'month' => 'reportFilterModal',
+                                    'dates', 'dates_salesman', 'month', 'raw-material-vendor' => 'reportFilterModal',
                                     default => null,
                                 };
+                                $reportUrl = $report['filter'] === 'raw-material-vendor'
+                                    ? route('reports.raw-material-vendor')
+                                    : route('reports.show', $report['slug']);
                             @endphp
                             <div class="col-12 col-sm-6 col-xl-4">
                                 @if($reportModalId)
@@ -79,7 +83,7 @@
                                         class="report-tile report-tile-{{ $report['color'] }}"
                                         data-bs-toggle="modal"
                                         data-bs-target="#{{ $reportModalId }}"
-                                        data-report-url="{{ route('reports.show', $report['slug']) }}"
+                                        data-report-url="{{ $reportUrl }}"
                                         data-report-title="{{ __($report['title']) }}"
                                         data-report-filter="{{ $report['filter'] }}">
                                         <span class="report-tile-icon">
@@ -369,6 +373,24 @@
                                 @endforeach
                             </select>
                         </div>
+                        <div class="mb-3 d-none" id="rf_vendor_wrap">
+                            <label for="rf_vendor_id" class="form-label">Vendor</label>
+                            <select name="vendor_id" id="rf_vendor_id" class="form-select ams-search-select" data-ams-search="1" data-search-placeholder="Search vendor">
+                                <option value="">All vendors</option>
+                                @foreach($reportVendors as $vendor)
+                                    <option value="{{ $vendor->id }}">{{ $vendor->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="mb-3 d-none" id="rf_raw_material_wrap">
+                            <label for="rf_raw_material_id" class="form-label">Raw material</label>
+                            <select name="raw_material_id" id="rf_raw_material_id" class="form-select ams-search-select" data-ams-search="1" data-search-placeholder="Search material">
+                                <option value="">All materials</option>
+                                @foreach($reportRawMaterials as $material)
+                                    <option value="{{ $material->id }}">{{ $material->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
                         <div class="mb-3 d-none" id="rf_month_wrap">
                             <label for="rf_month" class="form-label">Month</label>
                             <input type="month" name="month" id="rf_month" class="form-control" value="{{ now()->format('Y-m') }}">
@@ -457,6 +479,8 @@
             const filterForm = document.getElementById('reportFilterForm');
             const filterTitle = document.getElementById('reportFilterModalLabel');
             const salesmanWrap = document.getElementById('rf_salesman_wrap');
+            const vendorWrap = document.getElementById('rf_vendor_wrap');
+            const rawMaterialWrap = document.getElementById('rf_raw_material_wrap');
             const monthWrap = document.getElementById('rf_month_wrap');
             const datesWrap = document.getElementById('rf_dates_wrap');
             const monthInput = document.getElementById('rf_month');
@@ -473,19 +497,28 @@
                     filterTitle.textContent = trigger.getAttribute('data-report-title') || 'Report';
 
                     const showSalesman = filter === 'dates_salesman';
+                    const showRawMaterial = filter === 'raw-material-vendor';
                     const showMonth = filter === 'month';
 
                     salesmanWrap.classList.toggle('d-none', !showSalesman);
+                    vendorWrap.classList.toggle('d-none', !showRawMaterial);
+                    rawMaterialWrap.classList.toggle('d-none', !showRawMaterial);
                     monthWrap.classList.toggle('d-none', !showMonth);
                     datesWrap.classList.toggle('d-none', showMonth);
 
                     monthInput.required = showMonth;
-                    fromInput.required = !showMonth;
-                    toInput.required = !showMonth;
+                    fromInput.required = !showMonth && !showRawMaterial;
+                    toInput.required = !showMonth && !showRawMaterial;
                     monthInput.disabled = !showMonth;
                     fromInput.disabled = showMonth;
                     toInput.disabled = showMonth;
                     document.getElementById('rf_salesman_id').disabled = !showSalesman;
+                    document.getElementById('rf_vendor_id').disabled = !showRawMaterial;
+                    document.getElementById('rf_raw_material_id').disabled = !showRawMaterial;
+
+                    if (window.amsInitSearchSelects && showRawMaterial) {
+                        window.amsInitSearchSelects(filterModal);
+                    }
                 });
             }
 

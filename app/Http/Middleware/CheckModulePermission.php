@@ -40,6 +40,7 @@ class CheckModulePermission
         'sales-orders.reject' => ['sales-orders', 'update'],
         'bank-accounts.balance' => ['bank-accounts', 'view'],
         'reports.salesman-commission' => ['reports', 'view'],
+        'reports.raw-material-vendor' => ['reports', 'view'],
     ];
 
     /** @var array<string, string> */

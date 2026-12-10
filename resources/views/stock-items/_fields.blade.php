@@ -218,8 +218,9 @@
         @error('storage_note') <div class="invalid-feedback">{{ $message }}</div> @enderror
     </div>
     <div class="col-md-6 mb-3">
-        <label class="form-label">Reorder level</label>
-        <input name="reorder_level" type="number" min="0" value="{{ old('reorder_level', $item->reorder_level) }}" class="form-control @error('reorder_level') is-invalid @enderror">
+        <label class="form-label">Alert quantity</label>
+        <input name="reorder_level" type="number" min="0" step="1" value="{{ old('reorder_level', $item->reorder_level) }}" class="form-control @error('reorder_level') is-invalid @enderror" placeholder="e.g. 10">
+        <div class="form-text">When stock qty is at or below this number, the item shows a red alert on Items.</div>
         @error('reorder_level') <div class="invalid-feedback">{{ $message }}</div> @enderror
     </div>
 </div>

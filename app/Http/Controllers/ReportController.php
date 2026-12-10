@@ -7,6 +7,7 @@ use App\Models\Customer;
 use App\Models\ExpenseAccount;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseReturn;
+use App\Models\RawMaterial;
 use App\Models\SalesInvoice;
 use App\Models\SalesInvoiceLine;
 use App\Models\Salesman;
@@ -20,6 +21,7 @@ use App\Models\Vendor;
 use App\Services\CashRegisterService;
 use App\Services\JournalReportService;
 use App\Services\PartyLedgerService;
+use App\Services\RawMaterialTransferService;
 use App\Services\SettingsService;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
@@ -44,6 +46,7 @@ class ReportController extends Controller
             ['slug' => 'stock', 'title' => 'Stock Report', 'color' => 'teal', 'group' => 'Stock', 'filter' => 'none'],
             ['slug' => 'stock-category', 'title' => 'Stock by Category', 'color' => 'blue', 'group' => 'Stock', 'filter' => 'none'],
             ['slug' => 'low-stock', 'title' => 'Low Stock', 'color' => 'pink', 'group' => 'Stock', 'filter' => 'none'],
+            ['slug' => 'raw-material-vendor', 'title' => 'Raw Material Vendor', 'color' => 'navy', 'group' => 'Raw Material', 'filter' => 'raw-material-vendor'],
             ['slug' => 'sales-invoices', 'title' => 'Sales Invoices', 'color' => 'green', 'group' => 'Sales', 'filter' => 'dates'],
             ['slug' => 'sales-orders', 'title' => 'Sales Orders', 'color' => 'teal', 'group' => 'Sales', 'filter' => 'dates'],
             ['slug' => 'sales-returns', 'title' => 'Sales Returns', 'color' => 'pink', 'group' => 'Sales', 'filter' => 'dates'],
@@ -64,12 +67,49 @@ class ReportController extends Controller
             'salesmen' => Salesman::query()->orderBy('name')->get(['id', 'name', 'city', 'cities']),
             'stockCategories' => StockCategory::query()->orderBy('name')->get(['id', 'name']),
             'stockItems' => StockItem::query()->orderBy('name')->get(['id', 'name', 'stock_category_id']),
+            'reportVendors' => Vendor::query()->orderBy('name')->get(['id', 'name']),
+            'reportRawMaterials' => RawMaterial::query()->orderBy('name')->get(['id', 'name']),
             'salesmanCities' => Salesman::query()->get(['city', 'cities'])
                 ->flatMap(fn (Salesman $salesman) => $salesman->cityList())
                 ->unique()
                 ->sort(fn ($a, $b) => strnatcasecmp((string) $a, (string) $b))
                 ->values(),
         ]);
+    }
+
+    public function rawMaterialVendor(Request $request, RawMaterialTransferService $service): View
+    {
+        $data = $request->validate([
+            'from_date' => ['nullable', 'date'],
+            'to_date' => ['nullable', 'date', 'after_or_equal:from_date'],
+            'vendor_id' => ['nullable', 'integer', 'exists:vendors,id'],
+            'raw_material_id' => ['nullable', 'integer', 'exists:raw_materials,id'],
+        ]);
+
+        $from = ! empty($data['from_date']) ? Carbon::parse($data['from_date'])->startOfDay() : null;
+        $to = ! empty($data['to_date']) ? Carbon::parse($data['to_date'])->endOfDay() : null;
+
+        $rows = $service->vendorBalanceReport(
+            vendorId: ! empty($data['vendor_id']) ? (int) $data['vendor_id'] : null,
+            rawMaterialId: ! empty($data['raw_material_id']) ? (int) $data['raw_material_id'] : null,
+            from: $from?->toDateString(),
+            to: $to?->toDateString(),
+        );
+
+        $item = ['title' => 'Raw Material Vendor'];
+
+        return view('reports.raw-material-vendor', $this->printData(
+            $item,
+            $from ?? Carbon::parse('2000-01-01')->startOfDay(),
+            $to ?? now()->endOfDay(),
+            [
+                'rows' => $rows,
+                'totalSent' => round((float) $rows->sum('sent'), 3),
+                'totalReceived' => round((float) $rows->sum('received'), 3),
+                'totalPending' => round((float) $rows->sum('pending'), 3),
+                'subtitle' => 'Sent · Received · Pending at vendor',
+            ]
+        ));
     }
 
     public function show(string $report, Request $request): View

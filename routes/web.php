@@ -11,6 +11,8 @@ use App\Http\Controllers\JournalVoucherController;
 use App\Http\Controllers\PlatformAdminController;
 use App\Http\Controllers\PurchaseOrderController;
 use App\Http\Controllers\PurchaseReturnController;
+use App\Http\Controllers\RawMaterialController;
+use App\Http\Controllers\RawMaterialTransferController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SalesInvoiceController;
 use App\Http\Controllers\SalesmanController;
@@ -130,6 +132,11 @@ Route::middleware(['auth', 'org-active', 'permission'])->group(function () {
 
     Route::get('sms-logs', [SmsLogController::class, 'index'])->name('sms-logs.index');
 
+    // Raw materials
+    Route::resource('raw-materials', RawMaterialController::class)->except(['show']);
+    Route::resource('raw-material-transfers', RawMaterialTransferController::class)
+        ->only(['index', 'create', 'store', 'show', 'destroy']);
+
     // Reports
     Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
     Route::get('reports/party-ledger/accounts', [ReportController::class, 'partyLedgerAccounts'])->name('reports.party-ledger.accounts');
@@ -137,5 +144,6 @@ Route::middleware(['auth', 'org-active', 'permission'])->group(function () {
     Route::get('reports/cash-register', [ReportController::class, 'cashRegister'])->name('reports.cash-register');
     Route::get('reports/journal-report', [ReportController::class, 'journalReport'])->name('reports.journal-report');
     Route::get('reports/salesman-commission', [ReportController::class, 'salesmanCommission'])->name('reports.salesman-commission');
+    Route::get('reports/raw-material-vendor', [ReportController::class, 'rawMaterialVendor'])->name('reports.raw-material-vendor');
     Route::get('reports/{report}', [ReportController::class, 'show'])->name('reports.show');
 });

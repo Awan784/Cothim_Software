@@ -9,6 +9,7 @@
         $isPurchases = request()->routeIs('purchase-orders.*') || request()->routeIs('purchase-returns.*');
         $isAccounting = request()->routeIs('cash-vouchers.*') || request()->routeIs('journal-vouchers.*');
         $isStock = request()->routeIs('stock-categories.*') || request()->routeIs('stock-items.*');
+        $isRawMaterial = request()->routeIs('raw-materials.*') || request()->routeIs('raw-material-transfers.*') || request()->routeIs('reports.raw-material-vendor');
         $isSettings = request()->routeIs('settings.*') || request()->routeIs('users.*');
     @endphp
     <div class="sidebar-inner px-3 pt-3 pb-4 d-flex flex-column" style="min-height:100%">
@@ -95,6 +96,20 @@
             </li>
 
             <li class="nav-item">
+                <a href="#rawMaterialMenu" data-bs-toggle="collapse" class="nav-link {{ $isRawMaterial ? 'active' : '' }}" aria-expanded="{{ $isRawMaterial ? 'true' : 'false' }}">
+                    <span class="sidebar-text">{{ __('Raw Material') }}</span>
+                    <span class="link-arrow ms-auto">▸</span>
+                </a>
+                <div class="multi-level collapse {{ $isRawMaterial ? 'show' : '' }}" id="rawMaterialMenu">
+                    <ul class="nav flex-column">
+                        <li class="nav-item"><a class="nav-link {{ request()->routeIs('raw-materials.*') ? 'active' : '' }}" href="{{ route('raw-materials.index') }}"><span class="sidebar-text">Materials</span></a></li>
+                        <li class="nav-item"><a class="nav-link {{ request()->routeIs('raw-material-transfers.*') ? 'active' : '' }}" href="{{ route('raw-material-transfers.index') }}"><span class="sidebar-text">Send / Receive</span></a></li>
+                        <li class="nav-item"><a class="nav-link {{ request()->routeIs('reports.raw-material-vendor') ? 'active' : '' }}" href="{{ route('reports.raw-material-vendor') }}" target="_blank"><span class="sidebar-text">Vendor report</span></a></li>
+                    </ul>
+                </div>
+            </li>
+
+            <li class="nav-item">
                 <a href="#accountingMenu" data-bs-toggle="collapse" class="nav-link {{ $isAccounting ? 'active' : '' }}" aria-expanded="{{ $isAccounting ? 'true' : 'false' }}">
                     <span class="sidebar-text">{{ __('Accounting') }}</span>
                     <span class="link-arrow ms-auto">▸</span>
@@ -108,7 +123,7 @@
             </li>
 
             <li class="nav-item">
-                <a href="{{ route('reports.index') }}" class="nav-link {{ request()->routeIs('reports.*') ? 'active' : '' }}">
+                <a href="{{ route('reports.index') }}" class="nav-link {{ request()->routeIs('reports.*') && ! request()->routeIs('reports.raw-material-vendor') ? 'active' : '' }}">
                     <span class="sidebar-text">{{ __('Reports') }}</span>
                 </a>
             </li>
